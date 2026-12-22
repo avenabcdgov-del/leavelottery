@@ -6,20 +6,32 @@ main{max-width:860px;margin:auto;padding:12px}section{background:#fff;border-top
 input,select,button{font:inherit;padding:7px;margin:3px 0;max-width:100%}button{background:#b8202f;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.4}
 td,th{text-align:left;padding:5px;border-bottom:1px solid #ccd}table{width:100%;border-collapse:collapse}
 #box{position:relative;width:280px;margin:auto}#wheel{width:280px;height:280px;border-radius:50%;background:#ddd;transition:transform 6s cubic-bezier(.1,.7,.1,1)}#pin{position:absolute;left:128px;top:-6px;border:12px solid transparent;border-top:24px solid #000;z-index:1}
+body{font-family:system-ui,sans-serif}h1,h2,h3,header b{font-family:Georgia,serif}header b{font-size:1.5rem}
+nav{background:#000;display:flex;flex-wrap:wrap;justify-content:center;position:sticky;top:0;z-index:2}nav button{background:none;padding:12px 16px;margin:0;border-bottom:4px solid transparent}nav button.on{border-color:#b8202f;background:#173f8a}
+section{border:1px solid #d5dbe4;border-top:4px solid #16734a;box-shadow:0 2px 6px #0001;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{border-left:5px solid #173f8a;background:#f3f5f8;padding:10px}.card b{display:block;font-size:1.5rem}
+.bar{background:#dde2ea;height:10px;min-width:90px}.bar i{display:block;height:100%;background:#16734a}
+@media print{nav,button,input,select{display:none}}
 </style></head><body>
 <header><img src="flag.png" alt="Flag of Avena" onerror="this.remove()"><b>Republic of Avena: Leave Lottery</b><br>Government use only</header>
+<nav><button data-a="tab" data-t="home">Dashboard</button><button data-a="tab" data-t="enter">Enter people</button><button data-a="tab" data-t="wheel">The wheel</button><button data-a="tab" data-t="anii">Importance Index</button><button data-a="tab" data-t="records">Records</button><button data-a="tab" data-t="adm">Admin</button></nav>
 <main><p id="msg" role="status"></p>
 <section id="connect"><h2>Connect to records</h2><input id="repo" placeholder="owner/data-repository"> <input id="tok" type="password" placeholder="GitHub token"> <button data-a="connect">Connect</button></section>
 <div id="app" hidden>
-<section><h2>The wheel</h2><p id="date"></p><div id="box"><div id="pin"></div><div id="wheel"></div></div><p id="win" style="text-align:center;font-size:1.5rem"></p><button data-a="spin" class="adm">Spin the wheel</button><div id="odds"></div></section>
-<section><h2>Enter a person</h2><input id="pn" placeholder="Person's full name"><br>
+<section data-tab="home"><h2>Dashboard</h2><div class="cards" id="stats"></div><h3>Highest chances</h3><div id="top"></div></section>
+<section data-tab="anii"><h2>Avena National Importance Index</h2><p>Score = 1 baseline point + the highest points in each of seven categories, up to 101. Only one position or responsibility counts per category.</p><p>Chance of selection = a person's score ÷ the total of all scores × 100.</p><input id="find" placeholder="Search by name"><div id="board"></div><h3>Person's profile</h3><select id="who2"></select><div id="profile"></div></section>
+<section data-tab="anii"><h2>Scoring classes</h2><div id="classes"></div></section>
+<section data-tab="anii"><h2>Position classifications</h2><div id="positions"></div></section>
+<section data-tab="records"><h2>Results</h2><div id="hist"></div><button data-a="csv">Download the list (CSV)</button> <button data-a="print">Print report</button></section>
+<section data-tab="wheel"><h2>The wheel</h2><p id="date"></p><div id="box"><div id="pin"></div><div id="wheel"></div></div><p id="win" style="text-align:center;font-size:1.5rem"></p><button data-a="spin" class="adm">Spin the wheel</button><div id="odds"></div></section>
+<section data-tab="enter"><h2>Enter a person</h2><input id="pn" placeholder="Person's full name"><br>
 <select id="role"></select> <input id="dep" list="dp" placeholder="Department, if any"><datalist id="dp"></datalist> <button data-a="add">Add person or position</button><br>
 <input id="what" placeholder="Additional responsibility"> <select id="cls"></select> <button data-a="extra">Record for approval</button><p><small>To add more to someone, type the same name again.</small></p></section>
-<section><h2>Admin</h2><div id="gate"><input id="who" placeholder="Your name"> <input id="code" type="password" placeholder="Admin code"> <button data-a="unlock">Unlock</button></div>
+<section data-tab="adm"><h2>Admin</h2><div id="gate"><input id="who" placeholder="Your name"> <input id="code" type="password" placeholder="Admin code"> <button data-a="unlock">Unlock</button></div>
 <div id="admin" hidden><input id="why" placeholder="Reason for change" style="width:100%">
 <p><input id="draw" type="datetime-local"> <button data-a="date">Set drawing date</button> <button data-a="lock">Lock the list</button> <button data-a="cycle">Start new cycle</button></p>
 <p><select id="pc"></select> <input id="pv" type="number" placeholder="Points"> <button data-a="points">Change points</button><br><select id="mr"></select> <select id="mc"></select> <button data-a="classify">Assign class to position</button></p>
-<div id="people"></div><h3>Results</h3><div id="hist"></div><h3>Change log</h3><div id="log"></div><button data-a="forget">Forget token on this device</button></div></div></section>
+<p><input id="newpos" placeholder="New official position"> <select id="nc"></select> <button data-a="newpos">Add position</button></p><div id="people"></div><h3>Change log</h3><div id="log"></div><button data-a="forget">Forget token on this device</button></div></div></section>
 </div></main>
 <script>
 
@@ -64,7 +76,6 @@ $('odds').innerHTML=table(['Name','Score','Chance %'],R.map(r=>[r.name,r.pts,r.p
 document.querySelector('[data-a=spin]').disabled=!(open&&D.locked&&R.length)||busy;
 $('gate').hidden=open;$('admin').hidden=!open;if(!open)return;
 $('people').innerHTML=D.people.map((p,i)=>`<details><summary>${E(p.name)}: ${score(p,D.cfg).total}</summary>${table(['Category','Points','From'],score(p,D.cfg).cats.map((c,k)=>[CATS[k].n,c.p,c.src]))}${p.appts.map((x,j)=>`${E(x)} <button data-a="unappoint" data-i="${i}" data-j="${j}">Remove</button><br>`).join('')}${p.extras.map((x,j)=>`${E(x.what)}: ${E(x.cls)}, ${x.status} <button data-a="approve" data-i="${i}" data-j="${j}">Approve</button> <button data-a="deny" data-i="${i}" data-j="${j}">Reject</button><br>`).join('')}<button data-a="remove" data-i="${i}">Remove person</button></details>`).join('');
-$('hist').innerHTML=table(['Time','Selected','Spun by','Chance %'],D.history.map(h=>[h.at,h.name,h.by,h.pct]));
 $('log').innerHTML=table(['Time','Who','Change','Previous','New','Reason'],D.log.slice(-100).reverse().map(l=>[l.at,l.who,l.act,l.before,l.after,l.reason]))}
 async function change(act,fn,{reason,unlocked=true}={}){await load();if(unlocked&&D.locked)throw Error('The list is locked.');const snap=()=>JSON.stringify({c:D.cfg,p:D.people,l:D.locked});const b=JSON.parse(snap());const note=fn();const n=JSON.parse(snap());
 const diff=k=>k==='p'?b.p.filter(x=>!n.p.some(y=>JSON.stringify(x)===JSON.stringify(y))):b[k],add=k=>k==='p'?n.p.filter(x=>!b.p.some(y=>JSON.stringify(x)===JSON.stringify(y))):n[k];
@@ -101,5 +112,32 @@ const opt=a=>a.map(x=>`<option>${E(x)}</option>`).join(''),all=CATS.flatMap((c,i
 $('role').innerHTML=$('mr').innerHTML=opt(Object.keys(ROLES));$('pc').innerHTML=$('mc').innerHTML=opt(all);$('cls').innerHTML=opt(all.filter(x=>x[0]>4));$('dp').innerHTML=opt(DEPTS);
 async function run(name,i,j){if(busy)return;try{$('msg').textContent='Working…';$('msg').textContent=await act[name](i,j)}catch(x){$('msg').textContent=x.message}if(tok)render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.dataset.a,b.dataset.i&&+b.dataset.i,b.dataset.j&&+b.dataset.j)});
+let tab='home';
+const names=()=>[...new Set([...Object.keys(ROLES),...Object.keys(D.cfg?.map||{})])];
+const raw=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const bar=(v,m)=>`<div class="bar"><i style="width:${v/m*100}%"></i></div>`;
+function fill(id,list){const e=$(id),v=e.value;e.innerHTML=opt(list);if(list.includes(v))e.value=v}
+function extra(){document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==tab);document.querySelectorAll('nav button').forEach(e=>e.className=e.dataset.t===tab?'on':'');
+const R=rows(),S=[...R].sort((a,b)=>b.pts-a.pts),total=R.reduce((t,r)=>t+r.pts,0),days=D.cfg.draw?Math.max(0,Math.ceil((new Date(D.cfg.draw)-Date.now())/864e5)):'Not set';
+$('stats').innerHTML=[['People entered',R.length],['Total points',total],['Average score',R.length?(total/R.length).toFixed(1):0],['Days to drawing',days],['List',D.locked?'Locked':'Open'],['Drawings held',D.history.length]].map(([n,v])=>`<div class="card">${n}<b>${v}</b></div>`).join('');
+$('top').innerHTML=table(['Name','Score','Chance %'],S.slice(0,5).map(r=>[r.name,r.pts,r.pct.toFixed(2)]));
+const q=val('find').toLowerCase();
+$('board').innerHTML=raw(['Rank','Name','Score','Out of 101','Chance'],S.filter(r=>r.name.toLowerCase().includes(q)).map(r=>[1+S.filter(x=>x.pts>r.pts).length,E(r.name),r.pts,bar(r.pts,101),r.pct.toFixed(2)+'%']));
+fill('who2',D.people.map(p=>p.name));const p=D.people.find(x=>x.name===$('who2').value);
+$('profile').innerHTML=p?raw(['Category','Points','','Held through'],score(p,D.cfg).cats.map((c,i)=>[CATS[i].n,c.p+' / '+CATS[i].m,bar(c.p,CATS[i].m),E(c.src)]))+`<p>All positions: ${E(p.appts.join(', ')||'None')}. Baseline: 1.</p>`:'<p>Add a person to see their profile.</p>';
+$('classes').innerHTML=CATS.map((c,i)=>`<details><summary><b>${c.n}</b> (maximum ${c.m})</summary>${table(['Class','Points'],[...Object.keys(c.c).map(k=>[k,classPts(i,k,D.cfg)]),['None',0]])}</details>`).join('');
+$('positions').innerHTML=table(['Position','Classes'],names().map(n=>[n,Object.values({...ROLES[n],...D.cfg.map?.[n]}).join(', ')]));
+fill('role',names());fill('mr',names());
+$('hist').innerHTML=table(['Time','Selected','Spun by','Chance %'],D.history.map(h=>[h.at,h.name,h.by,h.pct]))}
+const base=render;render=()=>{base();extra()};
+fill('nc',all);
+Object.assign(act,{
+async tab(){return''},
+newpos:()=>admin('Add position',()=>{const n=val('newpos');if(!n||n.includes('|'))throw Error('Enter a position name.');if(names().includes(n))throw Error('That position already exists.');const[i,k]=val('nc').split(': ');D.cfg.map={...D.cfg.map,[n]:{[i]:k}}}),
+async print(){window.print();return''},
+async csv(){const c=x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[['Name','Score','Chance %'],...rows().map(r=>[r.name,r.pts,r.pct])].map(r=>r.map(c).join(',')).join('\n')],{type:'text/csv'}));a.download='avena-lottery.csv';a.click();return'Downloaded.'}});
+D=blank();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;render()}});
+$('find').oninput=$('who2').onchange=()=>render();
 try{const s=JSON.parse(localStorage.avena||'null');if(s){$('repo').value=s[0];$('tok').value=s[1];run('connect')}}catch(x){}
 </script></body></html>
