@@ -34,7 +34,7 @@ input,select{background:var(--in);color:var(--ink);border:1px solid var(--ln);bo
 <div id="app" hidden><p>Reason used by Remove buttons: <select id="rr"><option>Voluntary withdrawal</option><option>Withdrew before the deadline</option><option>Death</option><option>Lost Avenan citizenship</option><option>Proven fraud</option></select></p>
 <section data-tab="home"><h2>Countdown to the drawing</h2><div id="cd"></div></section>
 <section data-tab="home"><h2>Dashboard</h2><div class="cards" id="stats"></div><h3>Highest chances</h3><div id="top"></div></section>
-<section data-tab="anii"><h2>Avena National Importance Index</h2><p>Score = 1 baseline point + the highest points in each of seven categories, up to 101. Only one position or responsibility counts per category.</p><p>Chance of selection = a person's score ÷ the total of all scores × 100.</p><input id="find" placeholder="Search by name"><div id="board"></div><h3>Person's profile</h3><select id="who2"></select><div id="profile"></div></section>
+<section data-tab="anii"><h2>Avena National Importance Index</h2><p>Score = 1 baseline point + the highest points in each of seven categories, up to 101. Only one position or responsibility counts per category.</p><p>A higher score means a lower chance. Chance of selection = (1 ÷ a person's score) ÷ the total of (1 ÷ score) for everyone × 100.</p><input id="find" placeholder="Search by name"><div id="board"></div><h3>Person's profile</h3><select id="who2"></select><div id="profile"></div></section>
 <section data-tab="anii"><h2>Scoring classes</h2><div id="classes"></div></section>
 <section data-tab="anii"><h2>Position classifications</h2><div id="positions"></div></section>
 <section data-tab="records"><h2>Results</h2><div id="hist"></div><button data-a="csv">Download the list (CSV)</button> <button data-a="print">Print report</button> <button data-a="publist">Public list (Section 5)</button></section>
@@ -76,8 +76,8 @@ const take=(k,src)=>{const p=classPts(i,k,cfg);if(p>best.p)best={p,src:src+' ('+
 (v?.appts||[]).forEach(a=>{const role=a.split(' | ')[0];take({...ROLES[role],...cfg.map?.[role]}[i],a)});
 (v?.extras||[]).filter(x=>x.cat===i&&x.status==='approved').forEach(x=>take(x.cls,x.what));return best});
 return{total:1+cats.reduce((a,c)=>a+c.p,0),cats}}
-function shares(rows){const t=rows.reduce((a,r)=>a+r.pts,0);if(!t)return rows.map(r=>({...r,pct:0}));
-const q=rows.map(r=>r.pts*10000/t),f=q.map(Math.floor);let left=10000-f.reduce((a,b)=>a+b,0);
+function shares(rows){const t=rows.reduce((a,r)=>a+1/r.pts,0);if(!t)return rows.map(r=>({...r,pct:0}));
+const q=rows.map(r=>10000/r.pts/t),f=q.map(Math.floor);let left=10000-f.reduce((a,b)=>a+b,0);
 q.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>f[i]++);return rows.map((r,i)=>({...r,pct:f[i]/100}))}
 
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),val=i=>$(i).value.trim();
@@ -114,7 +114,7 @@ function person(){const n=val('pn');if(!n)throw Error("Enter the person's name."
 const hash=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('avena:'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 let armed;const sure=k=>{if(armed===k){armed=0;return}armed=k;throw Error('Press the button again to confirm.')};
 const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
-function pick(R,x){const t=R.reduce((s,r)=>s+r.pts,0);let a=0;for(const r of R){const s=a;a+=r.pts;if(x*t<a)return{...r,from:s/t,to:a/t}}}
+function pick(R,x){const t=R.reduce((s,r)=>s+r.pct,0);let a=0;for(const r of R){const s=a;a+=r.pct;if(x*t<a)return{...r,from:s/t,to:a/t}}}
 const act={
 async connect(){repo=val('repo');tok=val('tok');if(!repo||!tok)throw Error('Enter the repository and token.');await load();localStorage.avena=JSON.stringify([repo,tok]);$('tok').value='';$('connect').hidden=true;$('app').hidden=false;return'Connected.'+(D.code?'':' No admin code yet: the first code entered becomes the code.')},
 async forget(){localStorage.removeItem('avena');location.reload()},
