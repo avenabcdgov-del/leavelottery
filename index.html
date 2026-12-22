@@ -12,8 +12,18 @@ section{border:1px solid #d5dbe4;border-top:4px solid #16734a;box-shadow:0 2px 6
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{border-left:5px solid #173f8a;background:#f3f5f8;padding:10px}.card b{display:block;font-size:1.5rem}
 .bar{background:#dde2ea;height:10px;min-width:90px}.bar i{display:block;height:100%;background:#16734a}
 @media print{nav,button,input,select{display:none}}
-</style></head><body>
-<header><img src="flag.png" alt="Flag of Avena" onerror="this.remove()"><b>Republic of Avena: Leave Lottery</b><br>Government use only</header>
+</style><link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#e9ecef;--pn:#fff;--ink:#121820;--ln:#d3d8de;--in:#f5f7f9}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1118;--pn:#151c26;--ink:#e8edf2;--ln:#2a3441;--in:#0e141c;color-scheme:dark}}
+body,h1,h2,h3,header b,button,input,select{font-family:'Barlow Semi Condensed',system-ui,sans-serif}body{background:var(--bg);color:var(--ink)}
+header{background:#0d1b2e;border:0;display:flex;gap:16px;align-items:center;padding:14px 24px;position:relative}header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#c8202f 33%,#138a4b 0 66%,#1747a6 0)}
+header b{letter-spacing:4px;display:block}header small{letter-spacing:2px;text-transform:uppercase;opacity:.75}header .fx{width:44px;height:44px;margin-left:auto;flex:none}
+nav{background:#0d1b2e}nav button{text-transform:uppercase;letter-spacing:2px}main{max-width:1100px}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:12px}h2{letter-spacing:3px;text-transform:uppercase;font-size:15px}
+input,select{background:var(--in);color:var(--ink);border:1px solid var(--ln);border-radius:7px}button{border-radius:7px;background:#1747a6;font-weight:600}button.x{background:#c8202f}td,th{border-color:var(--ln)}.card{background:var(--in)}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.box{display:flex;gap:8px;align-items:center;padding:10px;border:2px solid var(--ln);border-radius:9px;background:var(--in);cursor:pointer}.box span{flex:1}.box b{color:#138a4b}.box:has(:checked){border-color:#138a4b;background:#138a4b22}.box input{width:18px;height:18px;accent-color:#138a4b}
+#live{position:sticky;bottom:0;background:#0d1b2e;color:#fff;padding:10px 14px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#live b{font-size:28px}</style></head><body>
+<header><svg width="78" height="52" viewBox="0 0 96 64" role="img" aria-label="Flag of Avena"><rect width="96" height="21.4" fill="#c8202f"/><rect y="21.3" width="96" height="21.5" fill="#138a4b"/><rect y="42.7" width="96" height="21.3" fill="#1747a6"/><rect x="74.6" width="21.4" height="21.4" fill="#fff"/><polygon fill="#000" points="85.3,2.7 87.2,8.1 92.9,8.2 88.3,11.7 90,17.2 85.3,13.9 80.6,17.2 82.3,11.7 77.7,8.2 83.4,8.1"/></svg><div><b>GOVERNMENT OF AVENA</b><small>Leave Lottery · Government use only</small></div><svg class="fx" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M5 5 26 20h12L59 5l-2 29L32 61 7 34Z"/><path fill="#c8d2e0" d="M19 36l13 9 13-9-13 24Z"/><path fill="#000" d="M29 55h6l-3 5Z"/></svg></header>
 <nav><button data-a="tab" data-t="home">Dashboard</button><button data-a="tab" data-t="enter">Enter people</button><button data-a="tab" data-t="wheel">The wheel</button><button data-a="tab" data-t="anii">Importance Index</button><button data-a="tab" data-t="records">Records</button><button data-a="tab" data-t="adm">Admin</button></nav>
 <main><p id="msg" role="status"></p>
 <section id="connect"><h2>Connect to records</h2><input id="repo" placeholder="owner/data-repository"> <input id="tok" type="password" placeholder="GitHub token"> <button data-a="connect">Connect</button></section>
@@ -24,9 +34,11 @@ section{border:1px solid #d5dbe4;border-top:4px solid #16734a;box-shadow:0 2px 6
 <section data-tab="anii"><h2>Position classifications</h2><div id="positions"></div></section>
 <section data-tab="records"><h2>Results</h2><div id="hist"></div><button data-a="csv">Download the list (CSV)</button> <button data-a="print">Print report</button></section>
 <section data-tab="wheel"><h2>The wheel</h2><p id="date"></p><div id="box"><div id="pin"></div><div id="wheel"></div></div><p id="win" style="text-align:center;font-size:1.5rem"></p><button data-a="spin" class="adm">Spin the wheel</button><div id="odds"></div></section>
-<section data-tab="enter"><h2>Enter a person</h2><input id="pn" placeholder="Person's full name"><br>
-<select id="role"></select> <input id="dep" list="dp" placeholder="Department, if any"><datalist id="dp"></datalist> <button data-a="add">Add person or position</button><br>
-<input id="what" placeholder="Additional responsibility"> <select id="cls"></select> <button data-a="extra">Record for approval</button><p><small>To add more to someone, type the same name again.</small></p></section>
+<section data-tab="enter"><h2>Enter a person</h2><input id="pn" placeholder="Person's full name" style="width:100%">
+<p>Tick every box that applies. Only the highest one in each category counts.</p><input id="dep" list="dp" placeholder="Department for department positions" style="width:100%"><datalist id="dp"></datalist>
+<div id="boxes"></div><input id="what" placeholder="Details of any new additional responsibility (optional)" style="width:100%">
+<div id="live"><span>Score <b id="pscore">1</b></span><span><button data-a="clear">Clear</button> <button data-a="savep">Save person</button></span></div>
+<h3>People entered</h3><div id="plist"></div></section>
 <section data-tab="adm"><h2>Admin</h2><div id="gate"><input id="who" placeholder="Your name"> <input id="code" type="password" placeholder="Admin code"> <button data-a="unlock">Unlock</button></div>
 <div id="admin" hidden><input id="why" placeholder="Reason for change" style="width:100%">
 <p><input id="draw" type="datetime-local"> <button data-a="date">Set drawing date</button> <button data-a="lock">Lock the list</button> <button data-a="cycle">Start new cycle</button></p>
@@ -72,7 +84,7 @@ const table=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</t
 function render(){const R=rows(),col=['#b8202f','#16734a','#173f8a','#000','#fff'];let a=0;
 $('wheel').style.background=R.length?`conic-gradient(${R.map((r,i)=>`${col[i%5]} ${a}% ${a+=r.pct}%`)})`:'#ddd';
 $('date').textContent=(D.cfg.draw?'Drawing: '+new Date(D.cfg.draw).toLocaleString():'No drawing date set')+(D.locked?'. List locked.':'');
-$('odds').innerHTML=table(['Name','Score','Chance %'],R.map(r=>[r.name,r.pts,r.pct.toFixed(2)]));
+$('odds').innerHTML=R.length?raw(['Name','Score','Chance %',''],R.map((r,i)=>[E(r.name),r.pts,r.pct.toFixed(2),`<button class="x" data-a="remove" data-i="${i}">Remove</button>`])):'<p>Nobody is on the wheel yet.</p>';
 document.querySelector('[data-a=spin]').disabled=!(open&&D.locked&&R.length)||busy;
 $('gate').hidden=open;$('admin').hidden=!open;if(!open)return;
 $('people').innerHTML=D.people.map((p,i)=>`<details><summary>${E(p.name)}: ${score(p,D.cfg).total}</summary>${table(['Category','Points','From'],score(p,D.cfg).cats.map((c,k)=>[CATS[k].n,c.p,c.src]))}${p.appts.map((x,j)=>`${E(x)} <button data-a="unappoint" data-i="${i}" data-j="${j}">Remove</button><br>`).join('')}${p.extras.map((x,j)=>`${E(x.what)}: ${E(x.cls)}, ${x.status} <button data-a="approve" data-i="${i}" data-j="${j}">Approve</button> <button data-a="deny" data-i="${i}" data-j="${j}">Reject</button><br>`).join('')}<button data-a="remove" data-i="${i}">Remove person</button></details>`).join('');
@@ -91,8 +103,9 @@ function pick(R,x){const t=R.reduce((s,r)=>s+r.pts,0);let a=0;for(const r of R){
 const act={
 async connect(){repo=val('repo');tok=val('tok');if(!repo||!tok)throw Error('Enter the repository and token.');await load();localStorage.avena=JSON.stringify([repo,tok]);$('tok').value='';$('connect').hidden=true;$('app').hidden=false;return'Connected.'+(D.code?'':' No admin code yet: the first code entered becomes the code.')},
 async forget(){localStorage.removeItem('avena');location.reload()},
-add:()=>change('Add person or position',()=>{const p=person(),d=val('dep');p.appts.push(val('role')+(d?' | '+d:''))}),
-extra:()=>change('Record responsibility',()=>{if(!val('what'))throw Error('Describe the responsibility.');const[c,k]=val('cls').split(': ');person().extras.push({what:val('what'),cat:+c,cls:k,status:'pending'})}),
+savep:async()=>{const n=val('pn');if(!n)throw Error("Enter the person's name.");const msg=await change('Save person',()=>{let p=find(n);if(p&&!open)throw Error('Unlock Admin to change someone already entered.');if(!p)D.people.push(p={name:n,appts:[],extras:[]});Object.assign(p,fromBoxes(p))});clearBoxes();return msg},
+async clear(){clearBoxes();return''},
+async edit(i){$('pn').value=D.people[i].name;loadBoxes();window.scrollTo(0,0);return'Change the boxes, then press Save person.'},
 async unlock(){const c=val('code'),n=val('who');if(!n||c.length<6)throw Error('Enter your name and a code of at least 6 characters.');await load();const h=await hash(c);if(!D.code){D.code=h;await save('Set admin code')}else if(h!==D.code)throw Error('Wrong code.');who=n;open=true;$('code').value='';return'Admin unlocked.'},
 date:()=>admin('Drawing date',()=>{D.cfg.draw=val('draw')}),
 lock:()=>{why();sure('lock');return admin('Lock list',()=>{D.locked=true})},
@@ -102,14 +115,14 @@ classify:()=>admin('Classify position',()=>{const[i,k]=val('mc').split(': '),r=v
 unappoint:(i,j)=>admin('Remove position',()=>{D.people[i].appts.splice(j,1)}),
 approve:(i,j)=>admin('Approve responsibility',()=>{D.people[i].extras[j].status='approved'}),
 deny:(i,j)=>admin('Reject responsibility',()=>{D.people[i].extras[j].status='rejected'}),
-remove:i=>{why();sure('r'+i);return admin('Remove person',()=>{D.people.splice(i,1)})},
+remove:async i=>{if(!open)throw Error('Unlock Admin first (Admin tab), then remove.');const n=D.people[i].name;sure('r'+n);return change('Remove person',()=>{D.people=D.people.filter(p=>p.name!==n)},{reason:val('why')||'Removed from the wheel'})},
 async spin(){if(!open)throw Error('Unlock admin first.');sure('spin');await load();if(!D.locked)throw Error('Lock the list first.');if(D.history.some(h=>h.cycle===cycleId()))throw Error('This cycle already has a result.');
 const R=rows(),w=pick(R,rand());D.history.push({at:new Date().toLocaleString(),name:w.name,by:who,pct:w.pct,cycle:cycleId()});await save('Wheel result');
 busy=true;render();$('win').textContent='Spinning…';const stop=360*(1-(w.from+(w.to-w.from)*(.1+.8*rand())));angle+=2160+((stop-angle%360)+360)%360;$('wheel').style.transform=`rotate(${angle}deg)`;
 await new Promise(r=>setTimeout(r,6200));busy=false;$('win').textContent='Selected: '+w.name;return'Result saved.'}};
 const cycleId=()=>D.log.filter(l=>l.act==='New cycle').length;
 const opt=a=>a.map(x=>`<option>${E(x)}</option>`).join(''),all=CATS.flatMap((c,i)=>Object.keys(c.c).map(k=>i+': '+k));
-$('role').innerHTML=$('mr').innerHTML=opt(Object.keys(ROLES));$('pc').innerHTML=$('mc').innerHTML=opt(all);$('cls').innerHTML=opt(all.filter(x=>x[0]>4));$('dp').innerHTML=opt(DEPTS);
+$('mr').innerHTML=opt(Object.keys(ROLES));$('pc').innerHTML=$('mc').innerHTML=opt(all);$('dp').innerHTML=opt(DEPTS);
 async function run(name,i,j){if(busy)return;try{$('msg').textContent='Working…';$('msg').textContent=await act[name](i,j)}catch(x){$('msg').textContent=x.message}if(tok)render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.dataset.a,b.dataset.i&&+b.dataset.i,b.dataset.j&&+b.dataset.j)});
 let tab='home';
@@ -127,8 +140,24 @@ fill('who2',D.people.map(p=>p.name));const p=D.people.find(x=>x.name===$('who2')
 $('profile').innerHTML=p?raw(['Category','Points','','Held through'],score(p,D.cfg).cats.map((c,i)=>[CATS[i].n,c.p+' / '+CATS[i].m,bar(c.p,CATS[i].m),E(c.src)]))+`<p>All positions: ${E(p.appts.join(', ')||'None')}. Baseline: 1.</p>`:'<p>Add a person to see their profile.</p>';
 $('classes').innerHTML=CATS.map((c,i)=>`<details><summary><b>${c.n}</b> (maximum ${c.m})</summary>${table(['Class','Points'],[...Object.keys(c.c).map(k=>[k,classPts(i,k,D.cfg)]),['None',0]])}</details>`).join('');
 $('positions').innerHTML=table(['Position','Classes'],names().map(n=>[n,Object.values({...ROLES[n],...D.cfg.map?.[n]}).join(', ')]));
-fill('role',names());fill('mr',names());
+fill('mr',names());
+buildBoxes();$('plist').innerHTML=D.people.length?raw(['Name','Score','',''],D.people.map((p,i)=>[E(p.name),score(p,D.cfg).total,`<button data-a="edit" data-i="${i}">Edit</button>`,`<button class="x" data-a="remove" data-i="${i}">Remove</button>`])):'<p>Nobody yet.</p>';
 $('hist').innerHTML=table(['Time','Selected','Spun by','Chance %'],D.history.map(h=>[h.at,h.name,h.by,h.pct]))}
+const find=n=>D.people.find(p=>p.name.toLowerCase()===n.toLowerCase()),ticks=()=>[...document.querySelectorAll('#boxes input')];
+let built='';
+function buildBoxes(){const sig=JSON.stringify([D.cfg.points,D.cfg.map]);if(sig===built)return;built=sig;const on=ticks().filter(x=>x.checked).map(x=>x.value);
+const box=(v,label,p)=>`<label class="box"><input type="checkbox" value="${E(v)}" ${on.includes(v)?'checked':''}><span>${E(label)}</span><b>+${p}</b></label>`;
+$('boxes').innerHTML=CATS.map((c,i)=>{const list=i<4?names().map(n=>[n,{...ROLES[n],...D.cfg.map?.[n]}]).filter(([n,m])=>+Object.keys(m)[0]===i).map(([n,m])=>box('a:'+n,n,classPts(i,m[i],D.cfg))):Object.keys(c.c).map(k=>box(`c:${i}:${k}`,k,classPts(i,k,D.cfg)));
+const more=i>=4?names().filter(n=>+Object.keys({...ROLES[n],...D.cfg.map?.[n]})[0]===i).map(n=>box('a:'+n,n,classPts(i,D.cfg.map[n][i],D.cfg))):[];
+return`<h3>${c.n} (up to ${c.m})</h3><div class="boxes">${list.concat(more).join('')}</div>`}).join('')}
+function fromBoxes(p){const on=ticks().filter(x=>x.checked).map(x=>x.value),dep=val('dep');
+const appts=on.filter(v=>v[0]==='a').flatMap(v=>{const n=v.slice(2),had=p.appts.filter(a=>a.split(' | ')[0]===n);return had.length?had:[ROLES[n]&&3 in ROLES[n]&&dep?n+' | '+dep:n]});
+const extras=on.filter(v=>v[0]==='c').map(v=>{const[,c,k]=v.split(':');return p.extras.find(x=>x.cat===+c&&x.cls===k&&x.status!=='rejected')||{what:(+c>4&&val('what'))||k,cat:+c,cls:k,status:+c===4||open?'approved':'pending'}});
+return{appts,extras:extras.concat(p.extras.filter(x=>x.status==='rejected'))}}
+const preview=()=>{$('pscore').textContent=score(fromBoxes({appts:[],extras:[]}),{...D.cfg}).total};
+function loadBoxes(){const p=find(val('pn'));if(!p)return;const on=[...p.appts.map(a=>'a:'+a.split(' | ')[0]),...p.extras.filter(x=>x.status!=='rejected').map(x=>`c:${x.cat}:${x.cls}`)];ticks().forEach(x=>x.checked=on.includes(x.value));$('dep').value=p.appts.map(a=>a.split(' | ')[1]).find(Boolean)||'';$('pscore').textContent=score(p,D.cfg).total}
+function clearBoxes(){ticks().forEach(x=>x.checked=false);['pn','dep','what'].forEach(i=>$(i).value='');$('pscore').textContent=1}
+$('boxes').onchange=preview;$('pn').onchange=loadBoxes;
 const base=render;render=()=>{base();extra()};
 fill('nc',all);
 Object.assign(act,{
