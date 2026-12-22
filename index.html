@@ -22,7 +22,7 @@ nav{background:#0d1b2e}nav button{text-transform:uppercase;letter-spacing:2px}ma
 section{background:var(--pn);border:1px solid var(--ln);border-radius:12px}h2{letter-spacing:3px;text-transform:uppercase;font-size:15px}
 input,select{background:var(--in);color:var(--ink);border:1px solid var(--ln);border-radius:7px}button{border-radius:7px;background:#1747a6;font-weight:600}button.x{background:#c8202f}td,th{border-color:var(--ln)}.card{background:var(--in)}
 .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.box{display:flex;gap:8px;align-items:center;padding:10px;border:2px solid var(--ln);border-radius:9px;background:var(--in);cursor:pointer}.box span{flex:1}.box b{color:#138a4b}.box:has(:checked){border-color:#138a4b;background:#138a4b22}.box input{width:18px;height:18px;accent-color:#138a4b}
-#live{position:sticky;bottom:0;background:#0d1b2e;color:#fff;padding:10px 14px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#live b{font-size:28px}</style></head><body>
+#live{position:sticky;bottom:0;background:#0d1b2e;color:#fff;padding:10px 14px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#live b{font-size:28px}#box{width:min(560px,100%)}#wheel{width:100%;height:auto;aspect-ratio:1;background:none}#pin{left:calc(50% - 12px)}</style></head><body>
 <header><svg width="78" height="52" viewBox="0 0 96 64" role="img" aria-label="Flag of Avena"><rect width="96" height="21.4" fill="#c8202f"/><rect y="21.3" width="96" height="21.5" fill="#138a4b"/><rect y="42.7" width="96" height="21.3" fill="#1747a6"/><rect x="74.6" width="21.4" height="21.4" fill="#fff"/><polygon fill="#000" points="85.3,2.7 87.2,8.1 92.9,8.2 88.3,11.7 90,17.2 85.3,13.9 80.6,17.2 82.3,11.7 77.7,8.2 83.4,8.1"/></svg><div><b>GOVERNMENT OF AVENA</b><small>Leave Lottery · Government use only</small></div><svg class="fx" viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M5 5 26 20h12L59 5l-2 29L32 61 7 34Z"/><path fill="#c8d2e0" d="M19 36l13 9 13-9-13 24Z"/><path fill="#000" d="M29 55h6l-3 5Z"/></svg></header>
 <nav><button data-a="tab" data-t="home">Dashboard</button><button data-a="tab" data-t="enter">Enter people</button><button data-a="tab" data-t="wheel">The wheel</button><button data-a="tab" data-t="anii">Importance Index</button><button data-a="tab" data-t="records">Records</button><button data-a="tab" data-t="adm">Admin</button></nav>
 <main><p id="msg" role="status"></p>
@@ -81,8 +81,14 @@ if(!r.ok)throw Error('GitHub refused the request ('+r.status+'). Check the token
 async function save(msg){const r=await api('/contents/data.json',{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(D,null,1)),sha})});if(!r.ok)throw Error(r.status===409||r.status===422?'Someone else saved first. Try again.':'Could not save ('+r.status+'). The token needs Contents: read and write.');sha=(await r.json()).content.sha}
 const rows=()=>shares(D.people.map(p=>({name:p.name,pts:score(p,D.cfg).total})));
 const table=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing yet.</p>';
+function wheelSvg(R){const col=['#c8202f','#138a4b','#1747a6','#0d1b2e','#8a6500'],xy=(t,r)=>[200+r*Math.sin(t*2*Math.PI),200-r*Math.cos(t*2*Math.PI)];let a=0;
+const parts=R.map((r,i)=>{const s=a,w=r.pct/100;a+=w;const m=s+w/2,fill=col[i===R.length-1&&i%5===0&&i?1:i%5],[x1,y1]=xy(s,198),[x2,y2]=xy(a,198);
+const slice=R.length===1?`<circle cx="200" cy="200" r="198" fill="${fill}"/>`:`<path d="M200 200L${x1} ${y1}A198 198 0 ${w>.5?1:0} 1 ${x2} ${y2}Z" fill="${fill}" stroke="#fff"/>`;
+const size=Math.max(6,Math.min(15,w*500)),name=r.name.length>18?r.name.slice(0,17)+'…':r.name;
+return slice+`<text transform="rotate(${m*360-90} 200 200)" x="390" y="${200+size/3}" text-anchor="end" fill="#fff" font-size="${size}" font-weight="700">${E(name)} ${r.pct.toFixed(1)}%</text>`});
+return`<svg viewBox="0 0 400 400" width="100%" role="img" aria-label="Lottery wheel; names and odds are also listed below">${R.length?parts.join(''):'<circle cx="200" cy="200" r="198" fill="#8892a0"/>'}</svg>`}
 function render(){const R=rows(),col=['#b8202f','#16734a','#173f8a','#000','#fff'];let a=0;
-$('wheel').style.background=R.length?`conic-gradient(${R.map((r,i)=>`${col[i%5]} ${a}% ${a+=r.pct}%`)})`:'#ddd';
+$('wheel').innerHTML=wheelSvg(R);
 $('date').textContent=(D.cfg.draw?'Drawing: '+new Date(D.cfg.draw).toLocaleString():'No drawing date set')+(D.locked?'. List locked.':'');
 $('odds').innerHTML=R.length?raw(['Name','Score','Chance %',''],R.map((r,i)=>[E(r.name),r.pts,r.pct.toFixed(2),`<button class="x" data-a="remove" data-i="${i}">Remove</button>`])):'<p>Nobody is on the wheel yet.</p>';
 document.querySelector('[data-a=spin]').disabled=!(open&&D.locked&&R.length)||busy;
