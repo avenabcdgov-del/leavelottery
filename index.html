@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Avena Leave Lottery</title>
+<style>
+body{margin:0;background:#f3f5f8;color:#101418;font:16px/1.5 Georgia,serif}header{background:#173f8a;color:#fff;border-bottom:6px solid #000;padding:14px}header img{height:44px;float:right}
+main{max-width:860px;margin:auto;padding:12px}section{background:#fff;border-top:4px solid #16734a;padding:14px;margin:0 0 12px;overflow-x:auto}
+input,select,button{font:inherit;padding:7px;margin:3px 0;max-width:100%}button{background:#b8202f;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.4}
+td,th{text-align:left;padding:5px;border-bottom:1px solid #ccd}table{width:100%;border-collapse:collapse}
+#box{position:relative;width:280px;margin:auto}#wheel{width:280px;height:280px;border-radius:50%;background:#ddd;transition:transform 6s cubic-bezier(.1,.7,.1,1)}#pin{position:absolute;left:128px;top:-6px;border:12px solid transparent;border-top:24px solid #000;z-index:1}
+</style></head><body>
+<header><img src="flag.png" alt="Flag of Avena" onerror="this.remove()"><b>Republic of Avena: Leave Lottery</b><br>Government use only</header>
+<main><p id="msg" role="status"></p>
+<section id="connect"><h2>Connect to records</h2><input id="repo" placeholder="owner/data-repository"> <input id="tok" type="password" placeholder="GitHub token"> <button data-a="connect">Connect</button></section>
+<div id="app" hidden>
+<section><h2>The wheel</h2><p id="date"></p><div id="box"><div id="pin"></div><div id="wheel"></div></div><p id="win" style="text-align:center;font-size:1.5rem"></p><button data-a="spin" class="adm">Spin the wheel</button><div id="odds"></div></section>
+<section><h2>Enter a person</h2><input id="pn" placeholder="Person's full name"><br>
+<select id="role"></select> <input id="dep" list="dp" placeholder="Department, if any"><datalist id="dp"></datalist> <button data-a="add">Add person or position</button><br>
+<input id="what" placeholder="Additional responsibility"> <select id="cls"></select> <button data-a="extra">Record for approval</button><p><small>To add more to someone, type the same name again.</small></p></section>
+<section><h2>Admin</h2><div id="gate"><input id="who" placeholder="Your name"> <input id="code" type="password" placeholder="Admin code"> <button data-a="unlock">Unlock</button></div>
+<div id="admin" hidden><input id="why" placeholder="Reason for change" style="width:100%">
+<p><input id="draw" type="datetime-local"> <button data-a="date">Set drawing date</button> <button data-a="lock">Lock the list</button> <button data-a="cycle">Start new cycle</button></p>
+<p><select id="pc"></select> <input id="pv" type="number" placeholder="Points"> <button data-a="points">Change points</button><br><select id="mr"></select> <select id="mc"></select> <button data-a="classify">Assign class to position</button></p>
+<div id="people"></div><h3>Results</h3><div id="hist"></div><h3>Change log</h3><div id="log"></div><button data-a="forget">Forget token on this device</button></div></div></section>
+</div></main>
+<script>
+
+const C=(n,m,l)=>({n,m,c:Object.fromEntries(l.split(';').map(x=>{const[k,v]=x.split('=');return[k,+v]}))});
+const CATS=[C('Government Position',25,'Head of State=25;Deputy Head of State=20;Executive Office=15;Council Leadership=14;Council Member=10;Council Staff=5'),
+C('Military Position',20,'Military Top Command=20;Military Senior Command=16;Military Field Command=12;Military Appointment=8;Military Enlisted=6'),
+C('National Security Responsibility',15,'National Security Agency Head=15;Deputy National Security Agency Head=12;Senior Security Officer=9;Security Officer=6;Security Support Staff=3'),
+C('Departmental Responsibility',15,'Department Head=15;Deputy Department Head=12;Department Director=10;Deputy Department Director=8;Senior Department Officer=6;Department Officer=4;Junior Department Staff=2'),
+C('Administrative Authority',10,'National Executive Authority=10;Deputy Executive Authority=8;Departmental Executive Authority=8;Council Leadership Authority=7;Senior Administrative Authority=6;Administrative and Records Authority=5;Administrative Staff=3'),
+C('Public Service and National Contribution',10,'Major National Service Responsibility=10;Senior National Service Responsibility=8;Regular National Service Responsibility=6;Supporting National Service Responsibility=4;Minor National Service Responsibility=2'),
+C('Special National Responsibilities',5,'Critical Special National Responsibility=5;Major Special National Responsibility=4;Official Special National Responsibility=3;Supporting Special National Responsibility=2;Minor Special National Responsibility=1')];
+const ROLES={};const R_=(i,cls,names)=>names.split(';').forEach(n=>ROLES[n]={[i]:cls});
+R_(0,'Head of State','President');R_(0,'Deputy Head of State','Vice President');R_(0,'Executive Office','Appointed Executive Officer');R_(0,'Council Leadership','Council President / Chairperson;Council Vice Chairperson');R_(0,'Council Member','National Councillor');R_(0,'Council Staff','Council Secretary;Council Support Staff');
+R_(1,'Military Top Command','Military General');R_(1,'Military Senior Command','Army Captain;Army Commander');R_(1,'Military Field Command','Battalion Captain;Battalion Commander');R_(1,'Military Enlisted',"Avena's Guard;Base Soldier;Soldier;Rookie");R_(1,'Military Appointment','Other Military Appointment');
+[['Head of ASA',0],['Deputy Head of ASA',1],['Senior ASA Officer',2],['ASA Officer',3],['ASA Support Staff',4]].forEach(([n,k])=>R_(2,Object.keys(CATS[2].c)[k],n));
+Object.keys(CATS[3].c).forEach(n=>R_(3,n,n));
+const DEPTS='ANDED;TGAU;AMLK;AISS;APPS;BCD;ASASO;AFC;UFAM;GAFP'.split(';');
+const classPts=(i,k,cfg)=>k in CATS[i].c?Number(cfg.points?.[i+':'+k]??CATS[i].c[k]):0;
+function score(v,cfg={}){const cats=CATS.map((c,i)=>{let best={p:0,src:'None'};
+const take=(k,src)=>{const p=classPts(i,k,cfg);if(p>best.p)best={p,src:src+' ('+k+')'}};
+(v?.appts||[]).forEach(a=>{const role=a.split(' | ')[0];take({...ROLES[role],...cfg.map?.[role]}[i],a)});
+(v?.extras||[]).filter(x=>x.cat===i&&x.status==='approved').forEach(x=>take(x.cls,x.what));return best});
+return{total:1+cats.reduce((a,c)=>a+c.p,0),cats}}
+function shares(rows){const t=rows.reduce((a,r)=>a+r.pts,0);if(!t)return rows.map(r=>({...r,pct:0}));
+const q=rows.map(r=>r.pts*10000/t),f=q.map(Math.floor);let left=10000-f.reduce((a,b)=>a+b,0);
+q.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>f[i]++);return rows.map((r,i)=>({...r,pct:f[i]/100}))}
+
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),val=i=>$(i).value.trim();
+let repo,tok,D={},sha,who='',open=false,angle=0,busy=false;
+const blank=()=>({cfg:{},people:[],history:[],log:[],locked:false,code:null});
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))),un=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function api(path,opt={}){return fetch(`https://api.github.com/repos/${repo}${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}})}
+async function load(){const r=await api('/contents/data.json');if(r.status===404){const p=await api('');if(!p.ok)throw Error('Repository not found. Check its name and the token access.');D=blank();sha=undefined;return}
+if(!r.ok)throw Error('GitHub refused the request ('+r.status+'). Check the token.');const j=await r.json();sha=j.sha;D=JSON.parse(un(j.content))}
+async function save(msg){const r=await api('/contents/data.json',{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(D,null,1)),sha})});if(!r.ok)throw Error(r.status===409||r.status===422?'Someone else saved first. Try again.':'Could not save ('+r.status+'). The token needs Contents: read and write.');sha=(await r.json()).content.sha}
+const rows=()=>shares(D.people.map(p=>({name:p.name,pts:score(p,D.cfg).total})));
+const table=(h,r)=>r.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`).join('')}</table>`:'<p>Nothing yet.</p>';
+function render(){const R=rows(),col=['#b8202f','#16734a','#173f8a','#000','#fff'];let a=0;
+$('wheel').style.background=R.length?`conic-gradient(${R.map((r,i)=>`${col[i%5]} ${a}% ${a+=r.pct}%`)})`:'#ddd';
+$('date').textContent=(D.cfg.draw?'Drawing: '+new Date(D.cfg.draw).toLocaleString():'No drawing date set')+(D.locked?'. List locked.':'');
+$('odds').innerHTML=table(['Name','Score','Chance %'],R.map(r=>[r.name,r.pts,r.pct.toFixed(2)]));
+document.querySelector('[data-a=spin]').disabled=!(open&&D.locked&&R.length)||busy;
+$('gate').hidden=open;$('admin').hidden=!open;if(!open)return;
+$('people').innerHTML=D.people.map((p,i)=>`<details><summary>${E(p.name)}: ${score(p,D.cfg).total}</summary>${table(['Category','Points','From'],score(p,D.cfg).cats.map((c,k)=>[CATS[k].n,c.p,c.src]))}${p.appts.map((x,j)=>`${E(x)} <button data-a="unappoint" data-i="${i}" data-j="${j}">Remove</button><br>`).join('')}${p.extras.map((x,j)=>`${E(x.what)}: ${E(x.cls)}, ${x.status} <button data-a="approve" data-i="${i}" data-j="${j}">Approve</button> <button data-a="deny" data-i="${i}" data-j="${j}">Reject</button><br>`).join('')}<button data-a="remove" data-i="${i}">Remove person</button></details>`).join('');
+$('hist').innerHTML=table(['Time','Selected','Spun by','Chance %'],D.history.map(h=>[h.at,h.name,h.by,h.pct]));
+$('log').innerHTML=table(['Time','Who','Change','Previous','New','Reason'],D.log.slice(-100).reverse().map(l=>[l.at,l.who,l.act,l.before,l.after,l.reason]))}
+async function change(act,fn,{reason,unlocked=true}={}){await load();if(unlocked&&D.locked)throw Error('The list is locked.');const snap=()=>JSON.stringify({c:D.cfg,p:D.people,l:D.locked});const b=JSON.parse(snap());const note=fn();const n=JSON.parse(snap());
+const diff=k=>k==='p'?b.p.filter(x=>!n.p.some(y=>JSON.stringify(x)===JSON.stringify(y))):b[k],add=k=>k==='p'?n.p.filter(x=>!b.p.some(y=>JSON.stringify(x)===JSON.stringify(y))):n[k];
+const k=['p','c','l'].find(k=>JSON.stringify(b[k])!==JSON.stringify(n[k]))||'p';
+D.log.push({at:new Date().toLocaleString(),who:who||'Staff entry',act,before:JSON.stringify(diff(k)),after:JSON.stringify(add(k)),reason:reason||'Data entry'});await save(act);return note||'Saved.'}
+const why=()=>{const r=val('why');if(!r)throw Error('Enter a reason for the change first.');return r};
+const admin=(label,fn,o={})=>{if(!open)throw Error('Unlock admin first.');return change(label,fn,{reason:why(),...o})};
+function person(){const n=val('pn');if(!n)throw Error("Enter the person's name.");let p=D.people.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!p)D.people.push(p={name:n,appts:[],extras:[]});return p}
+const hash=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('avena:'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let armed;const sure=k=>{if(armed===k){armed=0;return}armed=k;throw Error('Press the button again to confirm.')};
+const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+function pick(R,x){const t=R.reduce((s,r)=>s+r.pts,0);let a=0;for(const r of R){const s=a;a+=r.pts;if(x*t<a)return{...r,from:s/t,to:a/t}}}
+const act={
+async connect(){repo=val('repo');tok=val('tok');if(!repo||!tok)throw Error('Enter the repository and token.');await load();localStorage.avena=JSON.stringify([repo,tok]);$('tok').value='';$('connect').hidden=true;$('app').hidden=false;return'Connected.'+(D.code?'':' No admin code yet: the first code entered becomes the code.')},
+async forget(){localStorage.removeItem('avena');location.reload()},
+add:()=>change('Add person or position',()=>{const p=person(),d=val('dep');p.appts.push(val('role')+(d?' | '+d:''))}),
+extra:()=>change('Record responsibility',()=>{if(!val('what'))throw Error('Describe the responsibility.');const[c,k]=val('cls').split(': ');person().extras.push({what:val('what'),cat:+c,cls:k,status:'pending'})}),
+async unlock(){const c=val('code'),n=val('who');if(!n||c.length<6)throw Error('Enter your name and a code of at least 6 characters.');await load();const h=await hash(c);if(!D.code){D.code=h;await save('Set admin code')}else if(h!==D.code)throw Error('Wrong code.');who=n;open=true;$('code').value='';return'Admin unlocked.'},
+date:()=>admin('Drawing date',()=>{D.cfg.draw=val('draw')}),
+lock:()=>{why();sure('lock');return admin('Lock list',()=>{D.locked=true})},
+cycle:()=>{why();sure('cycle');return admin('New cycle',()=>{D.locked=false;D.people=[];D.cfg.draw=''},{unlocked:false})},
+points:()=>admin('Change points',()=>{const[i,k]=val('pc').split(': '),n=Number(val('pv'));if(!(n>0&&n<=CATS[i].m))throw Error('Points must be above 0 and no more than '+CATS[i].m+'.');D.cfg.points={...D.cfg.points,[i+':'+k]:n}}),
+classify:()=>admin('Classify position',()=>{const[i,k]=val('mc').split(': '),r=val('mr');D.cfg.map={...D.cfg.map,[r]:{...D.cfg.map?.[r],[i]:k}}}),
+unappoint:(i,j)=>admin('Remove position',()=>{D.people[i].appts.splice(j,1)}),
+approve:(i,j)=>admin('Approve responsibility',()=>{D.people[i].extras[j].status='approved'}),
+deny:(i,j)=>admin('Reject responsibility',()=>{D.people[i].extras[j].status='rejected'}),
+remove:i=>{why();sure('r'+i);return admin('Remove person',()=>{D.people.splice(i,1)})},
+async spin(){if(!open)throw Error('Unlock admin first.');sure('spin');await load();if(!D.locked)throw Error('Lock the list first.');if(D.history.some(h=>h.cycle===cycleId()))throw Error('This cycle already has a result.');
+const R=rows(),w=pick(R,rand());D.history.push({at:new Date().toLocaleString(),name:w.name,by:who,pct:w.pct,cycle:cycleId()});await save('Wheel result');
+busy=true;render();$('win').textContent='Spinning…';const stop=360*(1-(w.from+(w.to-w.from)*(.1+.8*rand())));angle+=2160+((stop-angle%360)+360)%360;$('wheel').style.transform=`rotate(${angle}deg)`;
+await new Promise(r=>setTimeout(r,6200));busy=false;$('win').textContent='Selected: '+w.name;return'Result saved.'}};
+const cycleId=()=>D.log.filter(l=>l.act==='New cycle').length;
+const opt=a=>a.map(x=>`<option>${E(x)}</option>`).join(''),all=CATS.flatMap((c,i)=>Object.keys(c.c).map(k=>i+': '+k));
+$('role').innerHTML=$('mr').innerHTML=opt(Object.keys(ROLES));$('pc').innerHTML=$('mc').innerHTML=opt(all);$('cls').innerHTML=opt(all.filter(x=>x[0]>4));$('dp').innerHTML=opt(DEPTS);
+async function run(name,i,j){if(busy)return;try{$('msg').textContent='Working…';$('msg').textContent=await act[name](i,j)}catch(x){$('msg').textContent=x.message}if(tok)render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)run(b.dataset.a,b.dataset.i&&+b.dataset.i,b.dataset.j&&+b.dataset.j)});
+try{const s=JSON.parse(localStorage.avena||'null');if(s){$('repo').value=s[0];$('tok').value=s[1];run('connect')}}catch(x){}
+</script></body></html>
